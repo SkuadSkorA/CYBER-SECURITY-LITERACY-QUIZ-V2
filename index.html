@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Security Literacy Quiz V2</title>
+
+<style>
+body{margin:0;font-family:system-ui,Segoe UI,sans-serif;background:#020617;color:#e5e7eb}
+.timer{position:fixed;top:12px;right:12px;background:#0f172a;padding:10px 16px;border-radius:12px;font-weight:800;color:#22d3ee;z-index:999}
+.container{max-width:1000px;margin:auto;padding:40px 20px}
+.header{text-align:center;margin-bottom:30px}
+.header h1{letter-spacing:2px;margin-bottom:6px}
+.header p{opacity:.75}
+.card{background:rgba(255,255,255,.06);border-radius:16px;padding:22px;margin-bottom:20px}
+.level{font-size:12px;opacity:.6;margin-bottom:6px}
+.question{font-weight:700;margin-bottom:12px}
+.option{display:block;margin-bottom:8px;cursor:pointer}
+button{width:100%;padding:16px;border:none;border-radius:14px;font-size:16px;font-weight:800;background:#22d3ee;color:#000;cursor:pointer}
+.result{text-align:center;font-size:24px;font-weight:900;margin-top:30px}
+.note{text-align:center;margin-top:14px;font-size:15px;opacity:.85}
+.lock{text-align:center;padding:60px;font-size:20px}
+</style>
+</head>
+
+<body>
+<div class="timer" id="timer">06:00</div>
+<div class="container" id="app"></div>
+
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+
+/* ===== ATTEMPT LIMIT ===== */
+let attempts = Number(localStorage.getItem("CS_V2_ATTEMPTS")||0);
+if(attempts>=3){
+  document.getElementById("app").innerHTML = `
+    <div class="lock">
+      🔒 Maksimum 3 cubaan telah digunakan.<br><br>
+      Keselamatan bermula dengan disiplin & kesedaran.
+    </div>`;
+  return;
+}
+localStorage.setItem("CS_V2_ATTEMPTS", attempts+1);
+
+/* ===== TIMER ===== */
+let time=360;
+const timerEl=document.getElementById("timer");
+const tick=setInterval(()=>{
+  time--;
+  let m=String(Math.floor(time/60)).padStart(2,'0');
+  let s=String(time%60).padStart(2,'0');
+  timerEl.innerText=`${m}:${s}`;
+  if(time<=0){clearInterval(tick);submitQuiz();}
+},1000);
+
+/* ===== SHUFFLE ===== */
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+}
+
+/* ===== QUESTIONS (SCENARIO-BASED) ===== */
+const questions=[
+{lvl:"Basic",q:"1) Anda terima emel bank minta klik pautan segera. Apa tindakan paling selamat?",
+ opts:["Semak URL & hubungi bank secara rasmi","Klik kerana nampak rasmi","Balas emel untuk sahkan","Abaikan dan padam terus"],a:0},
+
+{lvl:"Basic",q:"2) Kata laluan yang PALING selamat untuk akaun penting?",
+ opts:["Ayat panjang + simbol + unik","Tarikh lahir","Nama sendiri + nombor","Satu kata laluan untuk semua"],a:0},
+
+{lvl:"Basic",q:"3) Anda guna WiFi awam di kafe. Risiko sebenar?",
+ opts:["Data boleh dipintas pihak ketiga","Telefon cepat rosak","Internet jadi perlahan","Akaun auto logout"],a:0},
+
+{lvl:"Basic",q:"4) Antivirus membantu dengan cara?",
+ opts:["Mengesan & menghalang perisian berbahaya","Menjadikan sistem kebal","Menggantikan firewall","Mengelakkan phishing sepenuhnya"],a:0},
+
+{lvl:"Basic",q:"5) Tanda mesej phishing yang biasa?",
+ opts:["Tekanan masa & ancaman","Bahasa formal","Logo syarikat","Ejaan sempurna"],a:0},
+
+{lvl:"Intermediate",q:"6) Akaun kerja bocor walaupun guna kata laluan kuat. Mengapa 2FA penting?",
+ opts:["Tambah lapisan keselamatan jika kata laluan bocor","Kurangkan keperluan login","Menjadikan akaun kebal","Mempercepat akses"],a:0},
+
+{lvl:"Intermediate",q:"7) Komputer dijangkiti ransomware. Tindakan TERBAIK?",
+ opts:["Putuskan rangkaian & guna backup","Bayar tebusan segera","Format tanpa laporan","Biarkan sahaja"],a:0},
+
+{lvl:"Intermediate",q:"8) Mengapa backup OFFLINE lebih selamat?",
+ opts:["Tidak terkesan serangan rangkaian","Lebih murah","Lebih pantas","Automatik selamanya"],a:0},
+
+{lvl:"Intermediate",q:"9) Social engineering berkesan kerana?",
+ opts:["Manipulasi emosi & kepercayaan manusia","Kelemahan firewall","Bug sistem","Kelajuan internet"],a:0},
+
+{lvl:"Intermediate",q:"10) HTTPS penting kerana?",
+ opts:["Menyulitkan data semasa penghantaran","Menjamin laman selamat sepenuhnya","Elak semua serangan","Menjadikan laman rasmi"],a:0},
+
+{lvl:"Advanced",q:"11) Kebocoran data terbesar biasanya memberi kesan apa?",
+ opts:["Kehilangan kepercayaan pengguna","Kerosakan perkakasan","Internet terputus","Kos elektrik meningkat"],a:0},
+
+{lvl:"Advanced",q:"12) Prinsip Zero Trust bermaksud?",
+ opts:["Sentiasa sahkan walaupun dari dalaman","Tiada akses langsung","Firewall maksimum","Sekat semua pengguna"],a:0},
+
+{lvl:"Advanced",q:"13) Patch keselamatan perlu dipasang segera kerana?",
+ opts:["Menutup kelemahan yang telah diketahui","Tambah fungsi baharu","Ubah antaramuka","Kurangkan kos operasi"],a:0},
+
+{lvl:"Advanced",q:"14) Log keselamatan digunakan untuk?",
+ opts:["Mengesan aktiviti luar biasa & forensik","Meningkatkan prestasi","Menyimpan fail pengguna","Backup data"],a:0},
+
+{lvl:"Advanced",q:"15) Faktor PALING kritikal dalam keselamatan siber?",
+ opts:["Kesedaran & disiplin manusia","Teknologi tercanggih","Bajet besar","AI sepenuhnya"],a:0}
+];
+
+/* ===== RANDOMIZE OPTIONS ===== */
+questions.forEach(q=>{
+  const correct=q.opts[q.a];
+  shuffle(q.opts);
+  q.a=q.opts.indexOf(correct);
+});
+
+/* ===== RENDER ===== */
+let html=`<div class="header">
+<h1>CYBER SECURITY LITERACY QUIZ</h1>
+<p>Basic · Intermediate · Advanced (Scenario-Based)</p>
+</div><form id="quiz">`;
+
+questions.forEach((q,i)=>{
+  html+=`<div class="card">
+  <div class="level">${q.lvl}</div>
+  <div class="question">${q.q}</div>`;
+  q.opts.forEach((o,j)=>{
+    html+=`<label class="option">
+      <input type="radio" name="q${i}" value="${j}"> ${o}
+    </label>`;
+  });
+  html+=`</div>`;
+});
+
+html+=`</form>
+<button onclick="submitQuiz()">Hantar Jawapan</button>
+<div class="result" id="result"></div>
+<div class="note" id="note"></div>`;
+
+document.getElementById("app").innerHTML=html;
+
+/* ===== SUBMIT ===== */
+window.submitQuiz=function(){
+  clearInterval(tick);
+  let score=0;
+  questions.forEach((q,i)=>{
+    const c=document.querySelector(\`input[name="q\${i}"]:checked\`);
+    if(c && Number(c.value)===q.a) score++;
+  });
+  let percent=Math.round((score/15)*100);
+  document.getElementById("result").innerText=\`Skor Anda: \${percent}%\`;
+  document.getElementById("note").innerText=
+    percent>=70
+      ? "Tahniah. Anda menunjukkan kesedaran keselamatan yang matang. Teruskan amalan selamat setiap hari."
+      : "Jangan putus asa. Keselamatan siber dibina melalui latihan dan kesedaran berterusan.";
+};
+
+});
+</script>
+</body>
+</html>
